@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# ROS 2
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+*.bag
+*.db3
+*.mcap
+
+# Runtime data
+data/raw/
+data/captures/
+local_runs/
+outputs/
+logs/
+cache/
+checkpoints/
+models/
+weights/
+
+# Generated ML assets
+*.pt
+*.pth
+*.ckpt
+*.engine
+*.npy
+*.npz
+*.ply
+
+# Videos
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
