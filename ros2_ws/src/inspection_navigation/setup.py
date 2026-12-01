@@ -23,6 +23,8 @@ setup(
             "navigation_health_check = inspection_navigation.navigation_health_check:main",
             "navigate_to_pose_client = inspection_navigation.navigate_to_pose_client:main",
             "navigate_goal_batch = inspection_navigation.navigate_goal_batch:main",
+            "strict_navigation_trials = inspection_navigation.strict_navigation_trials:main",
+            "navigation_soak_test = inspection_navigation.navigation_soak_test:main",
         ],
     },
 )
