@@ -1,0 +1,11 @@
+# Pose in the occupancy map for experiment setup and evaluation (metres, radians).
+start: [0.0, 2.0, 3.14159265]
+goal: [-5.7, 2.0, 3.14159265]
+box:
+  id: box_01
+  map_xy: [-2.45, 2.0]
+  size_xyz: [0.8, 0.6, 0.9]
+dynamic_trigger_travel_m: 0.55
+start_position_tolerance_m: 0.30
+start_yaw_tolerance_rad: 0.30
+goal_timeout_sec: 180
