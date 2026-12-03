@@ -1,0 +1,50 @@
+camera:
+  width: 640
+  height: 480
+  tick_hz: 6.0
+  focal_length_mm: 13.0
+  horizontal_aperture_mm: 20.0
+  clipping_m: [0.1, 25.0]
+  world_frame: world
+  optical_frame: rgbd_camera_optical
+  base_frame: rgbd_robot_base
+  rgb_topic: /rgbd_capture/camera/image_raw
+  depth_topic: /rgbd_capture/camera/depth
+  info_topic: /rgbd_capture/camera/camera_info
+capture:
+  max_hz: 3.0
+  sync_limit_ms: 20.0
+  min_valid_depth_ratio: 0.45
+  min_translation_m: 0.085
+  min_rotation_deg: 6.0
+  goal_timeout_sec: 180
+smoke:
+  min_frames: 50
+  max_frames: 85
+  waypoints:
+    - [-6.0, 2.0]
+    - [-5.8, 5.6]
+    - [-2.0, 6.2]
+    - [0.6, 6.2]
+survey:
+  min_frames: 300
+  max_frames: 650
+  waypoints:
+    - [3.9, 6.4]
+    - [4.0, 4.0]
+    - [4.0, 1.8]
+    - [1.0, 1.5]
+    - [-2.0, 1.5]
+    - [-5.6, 1.5]
+    - [-6.1, 4.0]
+    - [-6.4, 7.6]
+    - [-3.3, 8.4]
+    - [0.3, 8.8]
+    - [4.6, 8.4]
+    - [6.3, 6.2]
+    - [6.3, 3.7]
+    - [5.9, 1.9]
+    - [2.5, 2.7]
+    - [-1.0, 3.8]
+    - [-3.5, 5.0]
+    - [0.6, 6.2]
