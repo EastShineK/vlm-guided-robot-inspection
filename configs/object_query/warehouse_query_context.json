@@ -1,0 +1,4 @@
+{
+  "map_yaw_world_rad": -0.014913376088002472,
+  "source": "Warehouse map-to-world orientation from the recorded obstacle-replanning calibration. Used for offline query evaluation."
+}
