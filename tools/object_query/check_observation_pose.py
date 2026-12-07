@@ -17,14 +17,25 @@ def main():
     cli.add_argument("--planner-action", default="/compute_path_to_pose")
     cli.add_argument("--planner-id", default="GridBased")
     cli.add_argument("--timeout-sec", type=float, default=5)
+    cli.add_argument("--standoff-m", nargs="+", type=float, default=(0.95, 1.35, 1.75))
+    cli.add_argument("--output", type=Path)
+    cli.add_argument("--costmap-output", type=Path)
     args = cli.parse_args()
     if not 0 < args.timeout_sec <= 20:
         cli.error("--timeout-sec must be greater than zero and at most 20")
 
+    def publish(result):
+        text = json.dumps(result, indent=2) + "\n"
+        if args.output:
+            temporary = args.output.with_suffix(args.output.suffix + ".tmp")
+            temporary.write_text(text, encoding="utf-8")
+            temporary.replace(args.output)
+        print(text, end="")
+
     request = json.loads(args.request_result.read_text(encoding="utf-8"))
     candidate = next((item for item in request["query"]["candidates"] if item["cluster_id"] == args.cluster_id), None)
     if not candidate or not candidate["eligible_for_approach_planning"]:
-        print(json.dumps({"status": "query_unresolved", "goal": None}))
+        publish({"status": "query_unresolved", "goal": None})
         return 2
 
     import numpy as np
@@ -54,7 +65,7 @@ def main():
             rclpy.spin_once(node, timeout_sec=0.1)
         client = ActionClient(node, ComputePathToPose, args.planner_action)
         if grid_message is None or not client.wait_for_server(timeout_sec=args.timeout_sec):
-            print(json.dumps({"status": "awaiting_navigation_context", "goal": None}))
+            publish({"status": "awaiting_navigation_context", "goal": None})
             return 2
         if grid_message.header.frame_id != "map":
             raise ValueError("Global costmap must be published in the map frame")
@@ -65,6 +76,9 @@ def main():
         yaw = 2 * atan2(origin.orientation.z, origin.orientation.w)
         grid = Costmap(np.asarray(grid_message.data).reshape(info.height, info.width),
                        info.resolution, (origin.position.x, origin.position.y, yaw))
+        if args.costmap_output:
+            np.savez_compressed(args.costmap_output, cells=grid.cells, resolution=grid.resolution,
+                                origin=(origin.position.x, origin.position.y, yaw))
 
         def wait(future):
             rclpy.spin_until_future_complete(node, future, timeout_sec=args.timeout_sec)
@@ -92,8 +106,9 @@ def main():
             coordinates = [(point.pose.position.x, point.pose.position.y) for point in points]
             return sum(hypot(x - a, y - b) for (x, y), (a, b) in zip(coordinates, coordinates[1:]))
 
-        result = select_observation_pose(candidate, WorldFromMap(*args.world_from_map), grid, compute_path)
-        print(json.dumps(result, indent=2))
+        result = select_observation_pose(candidate, WorldFromMap(*args.world_from_map), grid, compute_path,
+                                         standoffs_m=tuple(args.standoff_m))
+        publish(result)
         return 0 if result["goal"] else 2
     finally:
         node.destroy_node()
