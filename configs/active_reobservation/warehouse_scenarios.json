@@ -1,0 +1,54 @@
+{
+  "policy": {
+    "max_reobservations": 1,
+    "radii_m": [1.0, 1.5, 2.0, 2.6, 3.0],
+    "angles_deg": [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5, 180, 202.5, 225, 247.5, 270, 292.5, 315, 337.5],
+    "minimum_clearance_m": 0.75,
+    "minimum_camera_baseline_m": 0.55,
+    "minimum_baseline_deg": 17.0,
+    "minimum_target_width_px": 14.0,
+    "occlusion_depth_margin_m": 0.28,
+    "max_path_checks": 8,
+    "max_path_m": 12.0,
+    "weights": {"expected_visibility": 1.0, "view_diversity": 0.5, "evidence_relevance": 0.5, "clearance_score": 0.3, "normalized_path_cost": -0.3, "collision_risk": -1.0}
+  },
+  "scenarios": [
+    {
+      "id": "partial_occlusion",
+      "task_record": "color_01",
+      "cluster_id": "cluster_0048",
+      "initial_world_xy": [-6.89827, 10.46556],
+      "occluder": {"world_center_m": [-8.02, 11.80, 0.82], "size_m": [0.62, 0.64, 1.64]},
+      "expected_initial": "uncertain",
+      "expected_terminal": "success"
+    },
+    {
+      "id": "distant_observation",
+      "task_record": "color_01",
+      "cluster_id": "cluster_0048",
+      "initial_world_xy": [-1.4, 8.3],
+      "retry_initial_world_xy": [-2.1, 5.35],
+      "expected_initial": "uncertain",
+      "expected_terminal": "success"
+    },
+    {
+      "id": "wrong_candidate",
+      "task_record": "color_03",
+      "candidate_record": "color_04",
+      "cluster_id": "cluster_0014",
+      "initial_world_xy": [-6.15, 6.65],
+      "expected_initial": "rejected",
+      "expected_terminal": "wrong_target_rejected"
+    },
+    {
+      "id": "no_reachable_observation",
+      "task_record": "color_01",
+      "cluster_id": "cluster_0048",
+      "initial_world_xy": [-1.4, 8.3],
+      "retry_initial_world_xy": [-2.1, 5.35],
+      "fixture_keepout_radius_m": 4.0,
+      "expected_initial": "uncertain",
+      "expected_terminal": "no_reachable_reobservation"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import runpy
 import traceback
 
 import carb
@@ -107,6 +108,9 @@ async def main():
         camera, optical, base, extrinsic = setup_camera(stage, cfg)
         setup_graph(camera, optical, base, cfg)
         app = omni.kit.app.get_app()
+        fixture_script = os.environ.get("VRI_WAREHOUSE_FIXTURE")
+        if fixture_script:
+            runpy.run_path(fixture_script)["install"](stage, app, RUN)
         await app.next_update_async()
         omni.timeline.get_timeline_interface().play()
         temporary = RUN / "scene_ready.tmp"
