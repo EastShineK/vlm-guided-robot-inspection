@@ -19,7 +19,7 @@ from tools.rgbd_capture.rgbd_capture_job import (
 from rgbd_capture.rgbd_dataset_writer import atomic_json
 
 
-def run(session):
+def run(session, *, fixture=None, episode=None, episode_timeout=600):
     if {"kit.exe", "component_container_isolated.exe"} & active_processes():
         raise RuntimeError("An Isaac Sim or Nav2 session already exists")
     job = Job(session)
@@ -28,6 +28,8 @@ def run(session):
     try:
         os.environ.update(VRI_RGBD_CAPTURE_SESSION=str(session), ROS_LOG_DIR=str(session / "ros_logs"),
                           RMW_IMPLEMENTATION="rmw_zenoh_cpp", ROS_DOMAIN_ID="0", PYTHONUNBUFFERED="1")
+        if fixture:
+            os.environ["VRI_WAREHOUSE_FIXTURE"] = str(fixture)
         (session / "ros_logs").mkdir()
         camera = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["camera"]
         atomic_json(session / "camera_config.json", camera)
@@ -64,8 +66,8 @@ def run(session):
             time.sleep(1)
         job.phase = "running navigation and live verification"
         job.status("running")
-        episode = Path(__file__).with_name("run_episode.py")
-        job.wait("episode", [sys.executable, "-u", episode, "--session", session], 600)
+        episode = episode or Path(__file__).with_name("run_episode.py")
+        job.wait("episode", [sys.executable, "-u", episode, "--session", session], episode_timeout)
         result = json.loads((session / "episode_result.json").read_text(encoding="utf-8"))
         if result["state"] != "passed":
             raise RuntimeError(f"Episode ended with {result['state']}")
