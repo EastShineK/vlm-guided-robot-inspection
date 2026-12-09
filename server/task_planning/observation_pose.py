@@ -54,6 +54,23 @@ class Costmap:
         cell = self.cell(point)
         return float(self.clearance[cell]) if cell is not None else 0.0
 
+    def footprint_free(self, point, yaw, footprint):
+        front, rear, half_width = footprint
+        padding = self.resolution / 2
+        step = self.resolution / 2
+        x = np.linspace(-rear - padding, front + padding, 1 + ceil((rear + front + 2 * padding) / step))
+        y = np.linspace(-half_width - padding, half_width + padding, 1 + ceil(2 * (half_width + padding) / step))
+        c, s = cos(yaw), sin(yaw)
+        world_x = point[0] + c * x[:, None] - s * y
+        world_y = point[1] + s * x[:, None] + c * y
+        rx, ry = world_x - self.origin.x_m, world_y - self.origin.y_m
+        c, s = cos(self.origin.yaw_rad), sin(self.origin.yaw_rad)
+        col = np.floor((c * rx + s * ry) / self.resolution).astype(np.intp)
+        row = np.floor((-s * rx + c * ry) / self.resolution).astype(np.intp)
+        if ((row < 0) | (col < 0) | (row >= self.cells.shape[0]) | (col >= self.cells.shape[1])).any():
+            return False
+        return bool(self.line_free[row, col].all())
+
     def visible(self, start, stop):
         sx, sy = start
         dx, dy = stop[0] - sx, stop[1] - sy
@@ -67,7 +84,7 @@ class Costmap:
 
 
 def select_observation_pose(candidate, calibration=None, grid=None, compute_path=None, max_checks=8,
-                            standoffs_m=(0.95, 1.35, 1.75)):
+                            standoffs_m=(0.95, 1.35, 1.75), *, footprint=None, diagnostics=None):
     """Return a verified plan candidate without calling a navigation action."""
     if not candidate.get("eligible_for_approach_planning", False):
         return {"status": "query_unresolved", "goal": None, "path_checks": 0}
@@ -78,6 +95,10 @@ def select_observation_pose(candidate, calibration=None, grid=None, compute_path
     if not standoffs_m or any(not isfinite(value) or value < 0.75 for value in standoffs_m):
         raise ValueError("Observation distances must be finite and at least 0.75 m")
     preferred = standoffs_m[len(standoffs_m) // 2]
+    if footprint is not None:
+        if len(footprint) != 3 or not all(isfinite(value) and value > 0 for value in footprint):
+            raise ValueError("Expected positive front, rear, and half-width footprint dimensions")
+        physical = distance_transform_edt(np.pad(grid.line_free, 1))[1:-1, 1:-1] * grid.resolution
     if candidate.get("coordinate_frame") != "Isaac Sim world":
         raise ValueError("The cluster needs an Isaac Sim world bounding box")
     (low_x, low_y, _), (high_x, high_y, _) = candidate["bbox_world_m"]
@@ -97,13 +118,28 @@ def select_observation_pose(candidate, calibration=None, grid=None, compute_path
         for standoff in standoffs_m:
             extent = edge + standoff
             point = calibration.xy_to_map(x + vx * extent, y + vy * extent)
-            clearance = grid.distance_to_obstacle(point)
-            if clearance < 0.75:
-                continue
-            ray_end = calibration.xy_to_map(x + vx * (edge + 0.20), y + vy * (edge + 0.20))
-            if not grid.visible(point, ray_end):
-                continue
             yaw = atan2(target[1] - point[1], target[0] - point[0])
+            clearance = grid.distance_to_obstacle(point)
+            reason = None
+            if footprint is None:
+                if clearance < 0.75:
+                    reason = "inflated_clearance"
+            else:
+                cell = grid.cell(point)
+                if cell is None:
+                    reason = "outside_costmap"
+                elif not grid.footprint_free(point, yaw, footprint):
+                    reason = "occupied_footprint"
+                else:
+                    clearance = float(physical[cell] - grid.resolution / 2)
+            ray_end = calibration.xy_to_map(x + vx * (edge + 0.20), y + vy * (edge + 0.20))
+            if not reason and not grid.visible(point, ray_end):
+                reason = "blocked_sightline"
+            if diagnostics is not None:
+                diagnostics.append({"x_m": point[0], "y_m": point[1], "yaw_rad": yaw, "standoff_m": standoff,
+                                    "clearance_m": clearance, "rejection": reason})
+            if reason:
+                continue
             quality = min(clearance, 2.0) - abs(standoff - preferred)
             alternatives.append((quality, {"frame_id": "map", "x_m": point[0], "y_m": point[1], "yaw_rad": yaw,
                                            "clearance_m": clearance, "standoff_m": standoff}))

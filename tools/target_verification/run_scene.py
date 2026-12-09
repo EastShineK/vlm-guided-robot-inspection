@@ -19,7 +19,7 @@ from tools.rgbd_capture.rgbd_capture_job import (
 from rgbd_capture.rgbd_dataset_writer import atomic_json
 
 
-def run(session, *, fixture=None, episode=None, episode_timeout=600):
+def run(session, *, fixture=None, episode=None, episode_timeout=600, nav_config=NAV_CONFIG):
     if {"kit.exe", "component_container_isolated.exe"} & active_processes():
         raise RuntimeError("An Isaac Sim or Nav2 session already exists")
     job = Job(session)
@@ -34,7 +34,7 @@ def run(session, *, fixture=None, episode=None, episode_timeout=600):
         camera = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["camera"]
         atomic_json(session / "camera_config.json", camera)
         params = session / "nav2_params.yaml"
-        shutil.copyfile(NAV_CONFIG, params)
+        shutil.copyfile(nav_config, params)
         if "rmw_zenohd.exe" not in active_processes():
             router = job.start("zenoh", ["ros2", "run", "rmw_zenoh_cpp", "rmw_zenohd"])
             deadline = time.monotonic() + 50
