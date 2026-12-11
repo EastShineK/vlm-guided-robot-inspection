@@ -19,7 +19,7 @@ from tools.rgbd_capture.rgbd_capture_job import (
 from rgbd_capture.rgbd_dataset_writer import atomic_json
 
 
-def run(session, *, fixture=None, episode=None, episode_timeout=600, nav_config=NAV_CONFIG):
+def run(session, *, fixture=None, episode=None, episode_timeout=600, nav_config=NAV_CONFIG, camera_overrides=None):
     if {"kit.exe", "component_container_isolated.exe"} & active_processes():
         raise RuntimeError("An Isaac Sim or Nav2 session already exists")
     job = Job(session)
@@ -32,6 +32,8 @@ def run(session, *, fixture=None, episode=None, episode_timeout=600, nav_config=
             os.environ["VRI_WAREHOUSE_FIXTURE"] = str(fixture)
         (session / "ros_logs").mkdir()
         camera = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["camera"]
+        if camera_overrides is not None:
+            camera.update(camera_overrides)
         atomic_json(session / "camera_config.json", camera)
         params = session / "nav2_params.yaml"
         shutil.copyfile(nav_config, params)

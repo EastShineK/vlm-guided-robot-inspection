@@ -1,0 +1,56 @@
+{
+  "minimum_views": {"train": 2, "validation": 1, "test": 3},
+  "routes": [
+    {
+      "name": "south_oblique",
+      "initial_world_pose": [-6.89827, 10.46556, 2.36],
+      "navigation_timeout_sec": 85,
+      "minimum_views": {"train": 1, "validation": 1, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-8.03, 10.53, 1.63], [-7.96, 10.75, 1.71], [-8.13, 10.93, 1.57]]},
+        {"split": "train", "goals": [[-7.96, 11.32, 1.70], [-7.95, 11.12, 1.69], [-7.92, 10.18, 1.65]]},
+        {"split": "validation", "goals": [[-7.60, 11.14, 1.87], [-7.80, 10.41, 1.69], [-7.37, 11.42, 2.03]]}
+      ]
+    },
+    {
+      "name": "south_close",
+      "initial_world_pose": [-7.42, 11.24, 2.02],
+      "navigation_timeout_sec": 85,
+      "minimum_views": {"train": 1, "validation": 0, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-7.97, 12.15, 1.78], [-8.02, 11.86, 1.66], [-7.15, 12.14, 2.46]]},
+        {"split": "train", "goals": [[-7.73, 11.78, 1.92], [-7.53, 12.18, 2.25], [-8.00, 11.78, 1.68]]}
+      ]
+    },
+    {
+      "name": "north_confirmation",
+      "initial_world_pose": [-7.63, 14.33, -2.10],
+      "navigation_timeout_sec": 85,
+      "minimum_views": {"train": 0, "validation": 0, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-9.04, 14.25, -1.00], [-9.50, 14.73, -0.92], [-8.80, 14.07, -1.05]]}
+      ]
+    }
+  ],
+  "reserve_routes": [
+    {
+      "name": "south_reserve",
+      "initial_world_pose": [-7.42, 11.24, 2.02],
+      "navigation_timeout_sec": 85,
+      "visits": [
+        {"split": "test", "goals": [[-8.12, 11.53, 1.57], [-7.08, 11.55, 2.22], [-7.85, 12.16, 1.92]]},
+        {"split": "train", "goals": [[-7.88, 11.37, 1.72], [-7.96, 10.08, 1.62], [-7.48, 11.82, 2.13]]},
+        {"split": "validation", "goals": [[-7.22, 11.82, 2.30], [-6.59, 11.26, 2.44]]},
+        {"split": "train", "goals": [[-7.08, 11.97, 2.41], [-7.60, 11.04, 1.85]]}
+      ]
+    },
+    {
+      "name": "north_reserve",
+      "initial_world_pose": [-7.63, 14.33, -2.10],
+      "navigation_timeout_sec": 80,
+      "visits": [
+        {"split": "test", "goals": [[-9.23, 14.27, -0.90], [-7.17, 14.83, -2.07], [-7.39, 14.99, -1.93]]}
+      ]
+    }
+  ]
+}

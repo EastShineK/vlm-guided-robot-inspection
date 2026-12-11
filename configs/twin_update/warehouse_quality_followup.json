@@ -1,0 +1,68 @@
+{
+  "minimum_views": {"train": 5, "validation": 3, "test": 3},
+  "background_steps": 14000,
+  "background_regions": {
+    "floor": [[-11.3, 9.3, -0.08], [-5.9, 16.0, 0.13]],
+    "equipment": [[-10.9, 10.7, 0.13], [-5.7, 15.3, 1.25]]
+  },
+  "routes": [
+    {
+      "name": "north_aisle",
+      "initial_world_pose": [-7.63, 14.33, -2.10],
+      "navigation_timeout_sec": 80,
+      "minimum_views": {"train": 2, "validation": 1, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-8.85, 14.68, -1.22], [-8.45, 14.85, -1.40], [-8.62, 14.57, -1.27]]},
+        {"split": "train", "background_only": true, "goals": [[-9.23, 14.68, -1.10], [-9.48, 14.91, -1.02], [-9.29, 14.42, -1.05]]},
+        {"split": "validation", "background_only": true, "goals": [[-8.65, 15.10, -1.38], [-8.26, 15.01, -1.49], [-9.0, 15.0, -1.23]]},
+        {"split": "train", "background_only": true, "goals": [[-7.67, 15.12, -1.77], [-7.30, 14.80, -1.96], [-7.95, 14.75, -1.68]]}
+      ]
+    },
+    {
+      "name": "south_aisle",
+      "initial_world_pose": [-6.89827, 10.46556, 2.36],
+      "navigation_timeout_sec": 80,
+      "minimum_views": {"train": 2, "validation": 1, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-7.70, 10.72, 1.83], [-7.86, 11.00, 1.75], [-7.25, 10.41, 1.92]]},
+        {"split": "train", "background_only": true, "goals": [[-7.51, 9.88, 1.80], [-7.92, 10.07, 1.70], [-7.22, 9.72, 1.91]]},
+        {"split": "validation", "background_only": true, "goals": [[-6.89, 10.15, 2.08], [-6.56, 10.09, 2.14], [-6.66, 9.91, 2.12]]},
+        {"split": "train", "background_only": true, "goals": [[-6.14, 10.62, 2.21], [-6.15, 11.00, 2.29], [-6.29, 10.45, 2.15]]}
+      ]
+    },
+    {
+      "name": "loading_bay",
+      "initial_world_pose": [-7.42, 11.24, 2.02],
+      "navigation_timeout_sec": 85,
+      "minimum_views": {"train": 2, "validation": 1, "test": 1},
+      "visits": [
+        {"split": "test", "goals": [[-7.45, 12.34, 2.56], [-7.68, 12.40, 2.45], [-7.50, 12.63, 2.84]]},
+        {"split": "train", "background_only": true, "goals": [[-7.22, 12.74, 2.96], [-7.31, 12.93, 3.12], [-7.38, 12.84, 2.99]]},
+        {"split": "validation", "background_only": true, "goals": [[-7.73, 12.02, 2.12], [-7.73, 11.72, 2.03], [-7.44, 12.04, 2.38]]},
+        {"split": "train", "background_only": true, "goals": [[-6.89, 12.37, 2.75], [-6.69, 12.76, 3.05], [-7.01, 12.50, 2.84]]}
+      ]
+    }
+  ],
+  "reserve_routes": [
+    {
+      "name": "north_reserve",
+      "initial_world_pose": [-8.02, 14.32, -1.64],
+      "navigation_timeout_sec": 75,
+      "visits": [
+        {"split": "test", "goals": [[-8.75, 14.32, -1.18], [-9.06, 14.49, -1.05], [-7.45, 14.75, -1.94]]},
+        {"split": "validation", "background_only": true, "goals": [[-7.06, 14.65, -2.27], [-8.80, 14.94, -1.23]]},
+        {"split": "train", "background_only": true, "goals": [[-9.22, 15.21, -1.10], [-8.10, 15.32, -1.60], [-7.62, 14.83, -1.81]]}
+      ]
+    },
+    {
+      "name": "south_reserve",
+      "initial_world_pose": [-6.89827, 10.46556, 2.36],
+      "navigation_timeout_sec": 75,
+      "visits": [
+        {"split": "test", "goals": [[-7.91, 10.45, 1.66], [-6.50, 10.86, 2.33], [-7.79, 11.31, 1.85]]},
+        {"split": "validation", "background_only": true, "goals": [[-7.77, 9.55, 1.72], [-7.38, 10.19, 1.84]]},
+        {"split": "train", "background_only": true, "goals": [[-6.25, 10.07, 2.15], [-7.95, 9.80, 1.66], [-6.35, 11.44, 2.55]]}
+      ]
+    }
+  ]
+}

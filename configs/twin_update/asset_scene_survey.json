@@ -1,0 +1,44 @@
+{
+  "resolution": [1280, 960],
+  "rt_subframes": 12,
+  "training_views_per_object": 18,
+  "evaluation_views_per_object": 6,
+  "scenes": [
+    {
+      "id": "full_warehouse",
+      "asset": "Isaac/Environments/Simple_Warehouse/full_warehouse.usd",
+      "anchors": [
+        [[-12.58, -12.36, 1.28], [-11.51, 1.54, 0.37]],
+        [[-12.58, -8.36, 1.28], [-5.60, -0.50, 0.40]]
+      ],
+      "objects": [
+        {"kind": "safety_cone", "source": "/Root/S_TrafficCone2"},
+        {"kind": "plastic_drum", "source": "/Root/SM_BarelPlastic_C_2"},
+        {"kind": "pushcart", "source": "/Root/SM_PushcartA_02_22"}
+      ]
+    },
+    {
+      "id": "warehouse_digital_twin",
+      "asset": "Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd",
+      "occluder_kind": "cardboard_box",
+      "objects": [
+        {"kind": "industrial_cart", "source": "/Lab/Assets/dollies/dolly"},
+        {"kind": "cardboard_box", "source_pattern": "carton|cardboard|box", "size_hint_m": [0.5, 0.4, 0.45]},
+        {"kind": "storage_tote", "source_pattern": "tote|storage_bin|container|crate|bin", "size_hint_m": [0.55, 0.45, 0.48]}
+      ]
+    },
+    {
+      "id": "office",
+      "asset": "Isaac/Environments/Office/office.usd",
+      "anchors": [
+        [[-2.37, -7.57, 1.45], [-11.37, -4.29, 0.65]],
+        [[5.07, -3.87, 1.38], [-1.32, 0.26, 0.65]]
+      ],
+      "objects": [
+        {"kind": "waste_bin", "source": "/Root/SM_TrashCan2"},
+        {"kind": "office_chair", "source": "/Root/SM_Chair22"},
+        {"kind": "storage_box", "source": "/Root/SM_BoxPortableF3"}
+      ]
+    }
+  ]
+}

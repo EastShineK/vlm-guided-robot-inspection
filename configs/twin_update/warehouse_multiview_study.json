@@ -1,0 +1,7 @@
+{
+  "minimum_views": {"train": 40, "validation": 6, "test": 8},
+  "subset_sizes": [9, 24, 40],
+  "object_steps": 12000,
+  "background_steps": 6000,
+  "background_regions": {"floor": [[-11.3, 9.3, -0.08], [-5.9, 16.0, 0.13]]}
+}
