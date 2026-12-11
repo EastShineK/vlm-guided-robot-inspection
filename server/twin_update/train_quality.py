@@ -279,7 +279,7 @@ def run(args):
         progress("running", f"locating sensor-supported surfaces for {case}")
         evidence = read_json(previous / "evidence" / case / "evidence.json")
         if len(evidence["operations"]) != 1:
-            raise ValueError("Expected the independently confirmed Step 12 changes")
+            raise ValueError("Expected one independently confirmed object change per case")
         op = evidence["operations"][0]
         bounds = tuple(tuple(row) for row in op["bbox_world_m"])
         candidates = [view for view in all_views if view.case == case]

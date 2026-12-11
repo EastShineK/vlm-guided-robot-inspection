@@ -93,8 +93,8 @@ erroneous deletions across the 18 occluded and unchanged controls.
 
 `DriveSurvey` and `DriveQualitySurvey` in `twin_job.ps1` use Nav2 and
 synchronized live RGB-D at the arrived poses. Use `ProcessDriveSurvey` with
-the resulting run ID after capture. Additional inputs use the Step 12 results
-and a completed warehouse update.
+the resulting run ID after capture. The multiview study uses the refined
+reference scene and a completed warehouse update.
 
 | Variable | Value |
 |---|---|
