@@ -29,7 +29,7 @@ RATES = {"means": 4.5e-5, "opacities": .009, "quats": .00042, "scales": .0011,
          "sh0": .0015, "shN": .000085}
 
 
-def render(splats, frame, window=None):
+def render(splats, frame, window=None, *, return_info=False):
     k = frame.intrinsic
     if window is None:
         window = (0, k["height"], 0, k["width"])
@@ -38,11 +38,13 @@ def render(splats, frame, window=None):
     camera = torch.tensor([[[k["fx"], 0, k["cx"] - x0], [0, k["fy"], k["cy"] - y0], [0, 0, 1]]],
                           device=DEVICE, dtype=torch.float32)
     colors = torch.cat((splats["sh0"], splats["shN"]), dim=1)
-    rgbd, alpha, _ = gsplat.rasterization(
+    rgbd, alpha, info = gsplat.rasterization(
         splats["means"], F.normalize(splats["quats"], dim=1), splats["scales"].exp(),
         splats["opacities"].sigmoid(), colors, matrix, camera, x1 - x0, y1 - y0,
         packed=True, render_mode="RGB+ED", sh_degree=3, near_plane=.10, far_plane=25.,
     )
+    if return_info:
+        return rgbd[0], alpha[0, ..., 0], info
     return rgbd[0], alpha[0, ..., 0]
 
 

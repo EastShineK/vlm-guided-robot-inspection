@@ -1,13 +1,19 @@
 param(
     [ValidateSet('Start', 'Status')]
     [string]$Action = 'Status',
-    [string]$Session
+    [string]$Session,
+    [int]$Width,
+    [int]$Height,
+    [switch]$SurveyOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $runs = Join-Path $root 'local_runs/rgbd_capture'
 if ($Action -eq 'Start') {
+    if (($Width -or $Height) -and ($Width -lt 1 -or $Height -lt 1)) {
+        throw 'Specify both -Width and -Height as positive dimensions.'
+    }
     if (Get-Process kit,component_container_isolated -ErrorAction SilentlyContinue) {
         throw 'Close the running Isaac Sim or Nav2 session before starting the survey.'
     }
@@ -32,9 +38,11 @@ if ($Action -eq 'Start') {
     $Session = Join-Path $runs $name
     $null = New-Item -ItemType Directory -Path $Session
     $env:PYTHONPATH = "$root/ros2_ws/src/rgbd_capture;$root/ros2_ws/src/inspection_navigation"
+    $workerArguments = if ($Width) { " --camera-size $Width $Height" } else { '' }
+    if ($SurveyOnly) { $workerArguments += ' --survey-only' }
     $invocation = @{
         FilePath = $pixi
-        ArgumentList = 'run python -u "' + "$PSScriptRoot/rgbd_capture_job.py" + '" "' + $Session + '"'
+        ArgumentList = 'run python -u "' + "$PSScriptRoot/rgbd_capture_job.py" + '" "' + $Session + '"' + $workerArguments
         WorkingDirectory = $env:VRI_ROS_WORKSPACE
         WindowStyle = 'Hidden'
         PassThru = $true
