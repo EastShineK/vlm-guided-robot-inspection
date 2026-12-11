@@ -67,7 +67,7 @@ class Job:
         if code != 0:
             raise RuntimeError(f"{name} exited with code {code}. Check {name}.err.log and {name}.out.log")
 
-    def collect(self):
+    def collect(self, *, camera_size=None, survey_only=False):
         if {"kit.exe", "component_container_isolated.exe"} & active_processes():
             raise RuntimeError("Another Isaac Sim or Nav2 session is already running")
         os.environ["VRI_RGBD_CAPTURE_SESSION"] = str(self.session)
@@ -78,9 +78,13 @@ class Job:
         (self.session / "ros_logs").mkdir()
         snapshot = self.session / "config.yaml"
         shutil.copyfile(CONFIG, snapshot)
+        config = yaml.safe_load(snapshot.read_text(encoding="utf-8"))
+        if camera_size:
+            config["camera"].update(width=camera_size[0], height=camera_size[1])
+            snapshot.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
         params = self.session / "nav2_params.yaml"
         shutil.copyfile(NAV_CONFIG, params)
-        camera = yaml.safe_load(snapshot.read_text(encoding="utf-8"))["camera"]
+        camera = config["camera"]
         atomic_json(self.session / "camera_config.json", camera)
         if "rmw_zenohd.exe" not in active_processes():
             router = self.start("zenoh", ["ros2", "run", "rmw_zenoh_cpp", "rmw_zenohd"])
@@ -106,7 +110,7 @@ class Job:
         atomic_json(self.session / "datasets.json", {
             "smoke": str(output / "smoke"), "survey": str(output / "survey"),
         })
-        for mode in ("smoke", "survey"):
+        for mode in (("survey",) if survey_only else ("smoke", "survey")):
             target = output / mode
             self.phase = f"collecting {mode}"
             self.status("running")
@@ -137,7 +141,11 @@ class Job:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session", type=Path)
+    parser.add_argument("--camera-size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
+    parser.add_argument("--survey-only", action="store_true")
     args = parser.parse_args()
+    if args.camera_size and min(args.camera_size) < 1:
+        parser.error("Camera dimensions must be positive")
     root = ROOT / "local_runs/rgbd_capture"
     session = args.session.resolve()
     if session.parent != root.resolve() or (session / "STATUS.json").exists():
@@ -149,7 +157,7 @@ def main():
         job = Job(session)
         state = "failed"
         try:
-            detail = job.collect()
+            detail = job.collect(camera_size=args.camera_size, survey_only=args.survey_only)
             state = "local_ready"
         except Exception as error:
             traceback.print_exc()

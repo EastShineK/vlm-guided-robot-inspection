@@ -34,6 +34,26 @@ if [[ "$mode" =~ ^(precheck|full)$ ]]; then
         test -s "$previous/result/report.json"
         args+=" --capture $run/input --output $run/result --settings configs/twin_update/high_detail.json --previous $previous"
     fi
+elif [ "$mode" = scene_coverage ]; then
+    module="$envdir/bin/python -u -m server.scene_coverage.train --run $run"
+    command="$module --smoke && $module"
+elif [ "$mode" = render_residuals ]; then
+    prior=$4
+    trainer=server.scene_coverage.residuals
+    args="--source $prior --output $run/diagnostics --settings $run/quality_followup.json"
+elif [ "$mode" = quality_followup ]; then
+    prior=$4
+    module="$envdir/bin/python -u -m server.scene_coverage.quality_refinement --run $run --prior $prior"
+    command="$module --smoke && $module"
+elif [[ "$mode" =~ ^adc_(compare|cart)$ ]]; then
+    arm=${mode#adc_} prior=$4 sweep=$5
+    module="$envdir/bin/python -u -m server.scene_coverage.density_study --run $run --prior $prior --sweep $sweep --arm $arm"
+    command="$module --smoke && $module"
+elif [[ "$mode" =~ ^floor_(primary|supplement)_(fit|score)$ ]]; then
+    prior=$4 sweep=$5 density=$6
+    module="$envdir/bin/python -u -m server.scene_coverage.floor_color --run $run --prior $prior --sweep $sweep --density $density --round ${BASH_REMATCH[1]} --phase ${BASH_REMATCH[2]}"
+    command="$module"
+    if [[ "$mode" = *_fit ]]; then command="$module --smoke && $module"; fi
 elif [ "$mode" = object_quality_study ]; then
     source_run=$4
     trainer=server.twin_update.object_quality_study
