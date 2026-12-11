@@ -1,0 +1,18 @@
+{
+  "initial_world_pose": [-6.89827, 10.46556, 2.36],
+  "camera": {"width": 1280, "height": 960, "tick_hz": 4.0},
+  "visits": [
+    {"split": "train", "goals": [[-7.11986, 11.66619, 2.65], [-6.94, 11.68, 2.39]]},
+    {"split": "test", "goals": [[-6.67, 12.75, 3.05], [-6.59, 12.14, 2.70]]},
+    {"split": "train", "goals": [[-8.15068, 14.15866, -1.96348], [-7.71, 14.07, -2.24]]},
+    {"split": "test", "goals": [[-7.26, 14.21, -2.15], [-7.04, 13.85, -2.40]]},
+    {"split": "test", "goals": [[-6.59, 11.40, 2.34], [-6.37, 11.26, 2.41]]},
+    {"split": "train", "goals": [[-6.89827, 10.46556, 2.36], [-6.53, 10.34, 2.17]]}
+  ],
+  "fixture": {
+    "added_template_prim": "/World/warehouse_extras/Extras/Misc/SM_BarelPlastic_A_02",
+    "added_center_xy": [-8.12, 12.88],
+    "occluder_center_m": [-7.76, 12.16, 0.48],
+    "occluder_size_m": [0.64, 0.25, 0.96]
+  }
+}

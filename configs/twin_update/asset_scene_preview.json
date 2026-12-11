@@ -1,0 +1,28 @@
+{
+  "resolution": [1280, 960],
+  "rt_subframes": 24,
+  "scenes": [
+    {
+      "id": "full_warehouse",
+      "asset": "Isaac/Environments/Simple_Warehouse/full_warehouse.usd",
+      "views": [
+        [[-12.58, -12.36, 4.95], [-11.51, 10.54, 0.28]],
+        [[-12.58, -12.36, 0.96], [-11.51, 10.54, 0.86]],
+        [[-12.58, -8.36, 0.96], [-5.6, -0.5, 0.90]]
+      ]
+    },
+    {
+      "id": "office",
+      "asset": "Isaac/Environments/Office/office.usd",
+      "views": [
+        [[-2.37, -7.57, 1.73], [-11.37, -4.29, 0.86]],
+        [[5.07, -3.87, 1.12], [-1.32, 0.26, 0.87]],
+        [[5.51, 7.45, 1.12], [-0.10, 2.18, 0.87]]
+      ]
+    },
+    {
+      "id": "warehouse_digital_twin",
+      "asset": "Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd"
+    }
+  ]
+}

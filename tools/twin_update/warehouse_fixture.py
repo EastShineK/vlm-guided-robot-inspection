@@ -39,11 +39,15 @@ def install(stage, app, session):
     fixture = runpy.run_path(str(tools / "active_reobservation/warehouse_fixture.py"))
     cfg = json.loads((session / "setup.json").read_text(encoding="utf-8"))
     spec = cfg["fixture"]
-    reset = pose_tools["reset_start"](stage, {"initial_world_pose": cfg["viewpoints"][0]})
+    route_start = cfg["initial_world_pose"] if "visits" in cfg else cfg["viewpoints"][0]
+    reset = pose_tools["reset_start"](stage, {"initial_world_pose": route_start})
     fixture["write"](session / "spawn_pose.json", reset)
     fixture["write"](session / "floor_markings.json", pose_tools["floor_markings"](stage))
     oracle_dir = session / "oracle"
     oracle_dir.mkdir()
+    if "visits" in cfg:
+        install_sequence(stage, app, session, fixture, spec, oracle_dir)
+        return
     old_bbox = bounds(stage.GetPrimAtPath(spec["removed_prim"]))
     cases = {"a": {"operation": "add", "label": "barrel"}, "b": {"operation": "remove", "label": "fire extinguisher",
              "prim": spec["removed_prim"], "bbox_world_m": old_bbox},
@@ -72,3 +76,31 @@ def install(stage, app, session):
         return {"applied": True}
 
     fixture["install"](stage, app, session, extra_action=change)
+
+
+def install_sequence(stage, app, session, fixture, spec, oracle_dir):
+    target_bounds = add_barrel(stage, spec)
+    stage.RemovePrim(ADDED)
+    cases = {"addition": ["capture0", "capture1"], "removal": ["capture1", "capture2"],
+             "occlusion": ["capture1", "capture3"], "unchanged": ["capture1", "capture4"]}
+    fixture["write"](oracle_dir / "warehouse_navigation.json", {"scene": "warehouse_navigation", "trials": [
+        {"kind": "barrel", "group": "trial00", "bbox_world_m": target_bounds, "cases": cases}]})
+
+    def exposure(request):
+        case = request["case"]
+        if request["action"] != "expose" or case not in {f"capture{i}" for i in range(5)}:
+            raise ValueError("Unknown sequential exposure")
+        for prim in (ADDED, OCCLUDER):
+            if stage.GetPrimAtPath(prim):
+                stage.RemovePrim(prim)
+        if case in ("capture1", "capture3", "capture4"):
+            add_barrel(stage, spec)
+        if case == "capture3":
+            panel = UsdGeom.Cube.Define(stage, OCCLUDER)
+            panel.CreateSizeAttr(1.0)
+            panel.AddTranslateOp().Set(Gf.Vec3d(*spec["occluder_center_m"]))
+            panel.AddScaleOp().Set(Gf.Vec3f(*spec["occluder_size_m"]))
+            panel.CreateDisplayColorAttr([Gf.Vec3f(.50, .39, .28)])
+        return {"applied": True}
+
+    fixture["install"](stage, app, session, extra_action=exposure)

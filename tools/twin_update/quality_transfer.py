@@ -29,8 +29,8 @@ class Job:
                         "updated_at": datetime.now().astimezone().isoformat(), **(extra or {})}, indent=2), encoding="utf-8")
         temp.replace(path)
 
-    def archive_source(self):
-        path = self.session / "quality_source.zip"
+    def archive_source(self, filename="quality_source.zip"):
+        path = self.session / filename
         with ZipFile(path, "w", ZIP_DEFLATED) as bundle:
             for entry in ("server/twin_update", "server/feature_extraction", "server/task_planning"):
                 for file in (ROOT / entry).glob("*.py"):
@@ -129,6 +129,20 @@ class Job:
             (self.session / "training_error.txt").write_text(traceback.format_exc(), encoding="utf-8")
             self.update("failed", "quality refinement stopped", {"detail": str(error)})
             return 1
+
+
+class SurveyJob(Job):
+    def __init__(self, session, experiment="twin_update", *, run_id=None):
+        super().__init__(session)
+        self.server = Server(run_id or session.name, experiment, require_base=False)
+        self.remote = self.server.run
+
+    def download(self, source, destination, *options):
+        self.server.copy(f"{self.server.host}:{source}", destination, *options, timeout=3600)
+
+    def launch_survey(self, source, run, mode, *paths):
+        arguments = " ".join((run, mode, self.server.project, *paths))
+        self.server.ssh(f"cd {source} && bash tools/twin_update/quality_train.sh {arguments}")
 
 
 if __name__ == "__main__":

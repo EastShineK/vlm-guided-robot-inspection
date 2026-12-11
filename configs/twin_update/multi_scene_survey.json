@@ -1,0 +1,55 @@
+{
+  "resolution": [1280, 960],
+  "rt_subframes": 8,
+  "training_views_per_object": 18,
+  "evaluation_views_per_object": 6,
+  "shared_objects": [
+    {"kind": "reference_crate", "shape": "carton", "size": [0.60, 0.48, 0.46], "color": [0.19, 0.38, 0.72]}
+  ],
+  "scenes": [
+    {
+      "id": "receiving_bay",
+      "floor": [0.19, 0.22, 0.25], "wall": [0.58, 0.62, 0.66], "light": [0.89, 0.95, 1.0],
+      "layout": "loading_lanes",
+      "objects": [
+        {"kind": "shipping_carton", "shape": "carton", "size": [0.82, 0.64, 0.72], "color": [0.57, 0.34, 0.15]},
+        {"kind": "steel_drum", "shape": "drum", "size": [0.62, 0.62, 0.90], "color": [0.06, 0.32, 0.67], "metallic": 0.43},
+        {"kind": "wooden_pallet", "shape": "pallet", "size": [1.24, 0.85, 0.18], "color": [0.53, 0.29, 0.10]},
+        {"kind": "traffic_cone", "shape": "cone", "size": [0.42, 0.42, 0.75], "color": [0.85, 0.22, 0.06]}
+      ]
+    },
+    {
+      "id": "storage_aisle",
+      "floor": [0.35, 0.31, 0.25], "wall": [0.66, 0.57, 0.46], "light": [1.0, 0.83, 0.68],
+      "layout": "racks",
+      "objects": [
+        {"kind": "plastic_tote", "shape": "tote", "size": [0.72, 0.53, 0.36], "color": [0.09, 0.52, 0.35]},
+        {"kind": "wire_basket", "shape": "basket", "size": [0.71, 0.59, 0.62], "color": [0.40, 0.47, 0.53], "metallic": 0.70},
+        {"kind": "upright_panel", "shape": "carton", "size": [0.14, 0.89, 1.26], "color": [0.72, 0.47, 0.24]},
+        {"kind": "storage_bin", "shape": "hopper", "size": [0.83, 0.78, 0.69], "color": [0.07, 0.40, 0.65]}
+      ]
+    },
+    {
+      "id": "maintenance_workshop",
+      "floor": [0.25, 0.27, 0.29], "wall": [0.52, 0.53, 0.57], "light": [0.91, 0.96, 1.0],
+      "layout": "benches",
+      "objects": [
+        {"kind": "tool_cabinet", "shape": "cabinet", "size": [0.82, 0.55, 1.05], "color": [0.66, 0.08, 0.10]},
+        {"kind": "service_cart", "shape": "cart", "size": [0.95, 0.59, 0.92], "color": [0.21, 0.29, 0.35], "metallic": 0.48},
+        {"kind": "gas_cylinder", "shape": "cylinder", "size": [0.30, 0.30, 1.24], "color": [0.17, 0.46, 0.23], "metallic": 0.23},
+        {"kind": "equipment_case", "shape": "carton", "size": [0.64, 0.47, 0.31], "color": [0.14, 0.16, 0.19]}
+      ]
+    },
+    {
+      "id": "packing_station",
+      "floor": [0.32, 0.35, 0.34], "wall": [0.56, 0.67, 0.64], "light": [1.0, 0.94, 0.85],
+      "layout": "packing_cells",
+      "objects": [
+        {"kind": "wrapped_bundle", "shape": "bundle", "size": [0.96, 0.72, 0.52], "color": [0.72, 0.75, 0.81]},
+        {"kind": "packing_stool", "shape": "stool", "size": [0.53, 0.50, 0.65], "color": [0.78, 0.56, 0.16]},
+        {"kind": "spool", "shape": "spool", "size": [0.53, 0.53, 0.46], "color": [0.36, 0.21, 0.11]},
+        {"kind": "step_ladder", "shape": "ladder", "size": [0.57, 0.67, 1.35], "color": [0.40, 0.46, 0.50], "metallic": 0.58}
+      ]
+    }
+  ]
+}

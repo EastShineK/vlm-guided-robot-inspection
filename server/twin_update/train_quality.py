@@ -46,7 +46,7 @@ def render(splats, frame, window=None):
     return rgbd[0], alpha[0, ..., 0]
 
 
-def objective(prediction, opacity, frame, window, region):
+def objective(prediction, opacity, frame, window, region, *, depth_weight=.18):
     y0, y1, x0, x1 = window
     target = torch.as_tensor(np.ascontiguousarray(frame.rgb[y0:y1, x0:x1]), device=DEVICE).float() / 255.
     depth = torch.as_tensor(np.ascontiguousarray(frame.depth[y0:y1, x0:x1]), device=DEVICE)
@@ -63,7 +63,7 @@ def objective(prediction, opacity, frame, window, region):
     depth_loss = (F.smooth_l1_loss(residual, torch.zeros_like(residual), beta=.04, reduction="none")
                   * pixel_weight[valid]).sum() / pixel_weight[valid].sum().clamp_min(1.)
     coverage = ((1 - opacity[visible]) * pixel_weight[visible]).sum() / pixel_weight[visible].sum().clamp_min(1.)
-    return .80 * rgb_l1 + .20 * (1 - ssim) + .18 * depth_loss + .035 * coverage
+    return .80 * rgb_l1 + .20 * (1 - ssim) + depth_weight * depth_loss + .035 * coverage
 
 
 def save_checkpoint(folder, name, parameters, step):
@@ -73,34 +73,60 @@ def save_checkpoint(folder, name, parameters, step):
     temporary.replace(filepath)
 
 
-def optimize(initial, append_count, sampler, steps, progress, folder, rng):
+def optimize(initial, append_count, sampler, steps, progress, folder, rng, *, rates=None,
+             loss_function=objective, validation=None, preserve_initial_depth=False, render_loss=None, rank_validation=None):
     if not 0 < append_count <= len(initial["means"]):
         raise ValueError("No editable Gaussian rows")
     prefix = len(initial["means"]) - append_count
     fixed = {key: value[:prefix].to(DEVICE) for key, value in initial.items()}
-    params = {key: torch.nn.Parameter(value[prefix:].to(DEVICE)) for key, value in initial.items()}
+    rates = RATES if rates is None else rates
+    params = {key: torch.nn.Parameter(value[prefix:].to(DEVICE), requires_grad=rates[key] > 0)
+              for key, value in initial.items()}
     anchor = params["means"].detach().clone()
-    optimizer = torch.optim.Adam([{"params": [params[key]], "lr": rate, "name": key} for key, rate in RATES.items()], eps=1e-10)
+    optimizer = torch.optim.Adam([{"params": [params[key]], "lr": rate, "name": key} for key, rate in rates.items()], eps=1e-10)
     started = monotonic()
     folder.mkdir(parents=True)
     method = "local_rgbd" if prefix else "global_rgbd"
     first_loss, checkpoint_at = None, max(2500, steps // 6)
+    history, best, best_score, selected_step = [], None, None, None
+
+    @torch.inference_mode()
+    def validate(step):
+        nonlocal best, best_score, selected_step
+        model = {key: torch.cat((fixed[key], value)) if prefix else value.detach() for key, value in params.items()}
+        row = {"step": step, **validation(model)}
+        history.append(row)
+        if preserve_initial_depth:
+            row["depth_eligible"] = row["depth_mae_m"] <= history[0]["depth_mae_m"] + 1e-7
+        score = rank_validation(row) if rank_validation is not None else row["psnr"]
+        if row.get("depth_eligible", True) and (best_score is None or score > best_score):
+            best_score = score
+            selected_step = step
+            best = {key: value.detach().to("cpu", copy=True) for key, value in model.items()}
+
+    if validation is not None:
+        validate(0)
     for step in range(1, steps + 1):
         frame, window, region = sampler(rng)
         trainable = {key: torch.cat((fixed[key], value)) if prefix else value for key, value in params.items()}
-        rgb, alpha = render(trainable, frame, window)
-        loss = objective(rgb, alpha, frame, window, region)
+        if render_loss is None:
+            rgb, alpha = render(trainable, frame, window)
+            loss = loss_function(rgb, alpha, frame, window, region)
+        else:
+            loss = render_loss(trainable, frame, window, region)
         loss = loss + (.04 if prefix else .09) * (params["means"] - anchor).abs().mean()
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         # Decay the geometry and scale learning rates over the full schedule.
         schedule = .12 + .88 * .5 * (1 + math.cos(math.pi * step / steps))
         for group in optimizer.param_groups:
-            group["lr"] = RATES[group["name"]] * schedule
+            group["lr"] = rates[group["name"]] * schedule
         optimizer.step()
         with torch.no_grad():
-            params["scales"].clamp_(-9.5, .5)
-            params["opacities"].clamp_(-12, 12)
+            if rates["scales"] > 0:
+                params["scales"].clamp_(-9.5, .5)
+            if rates["opacities"] > 0:
+                params["opacities"].clamp_(-12, 12)
         if step == 1 or step % 100 == 0 or step == steps:
             value = float(loss.detach())
             if not math.isfinite(value):
@@ -117,8 +143,14 @@ def optimize(initial, append_count, sampler, steps, progress, folder, rng):
             # Keep one recent recovery checkpoint plus the final scene.
             save_checkpoint(folder, "resume_scene.pt", {key: torch.cat((fixed[key], value)) if prefix else value
                                                         for key, value in params.items()}, step)
+        if validation is not None and (step % max(1, steps // 5) == 0 or step == steps):
+            validate(step)
+    stats = {"steps": steps, "seconds": monotonic() - started, "final_loss": value}
+    if validation is not None:
+        stats.update(selected_step=selected_step, validation=history)
+        return best, stats
     return {key: torch.cat((fixed[key], value.detach())).cpu() if prefix else value.detach().cpu()
-            for key, value in params.items()}, {"steps": steps, "seconds": monotonic() - started, "final_loss": value}
+            for key, value in params.items()}, stats
 
 
 def sample_context(groups, rng):

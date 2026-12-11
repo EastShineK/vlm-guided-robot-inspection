@@ -125,7 +125,7 @@ class Episode(Suite):
         self.result["verification"].append(row)
         return row
 
-    def drive(self, pose, obstacle=None, transform=None):
+    def drive(self, pose, obstacle=None, transform=None, *, timeout=NAVIGATION_TIMEOUT_SEC):
         node = NavigateToPoseClient(pose["x_m"], pose["y_m"], pose["yaw_rad"])
         self.executor.add_node(node)
         start = time.monotonic()
@@ -145,7 +145,7 @@ class Episode(Suite):
 
         self.watch_plans = True
         try:
-            result = node.execute(NAVIGATION_TIMEOUT_SEC, spin)
+            result = node.execute(timeout, spin)
         finally:
             self.watch_plans = False
             self.executor.remove_node(node)
