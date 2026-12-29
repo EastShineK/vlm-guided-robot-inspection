@@ -1,0 +1,23 @@
+{
+  "source_run": "run_20261203_132808_886",
+  "case": "distant_observation",
+  "instruction": "빨간 소화기를 찾아 줘.",
+  "instruction_en": "Find the red fire extinguisher.",
+  "task_id": "color_01",
+  "cluster_id": "cluster_0048",
+  "initial": {
+    "vlm_decision": "verified",
+    "post_gate_decision": "uncertain",
+    "visible_span_px": 9.77
+  },
+  "follow_up": {
+    "view_id": "view_017",
+    "nav2_status": "succeeded",
+    "planned_path_m": 11.77,
+    "traveled_m": 11.96,
+    "visible_span_px": 41.72,
+    "post_gate_decision": "verified"
+  },
+  "reobservation_count": 1,
+  "non_floor_contact_reports": 0
+}

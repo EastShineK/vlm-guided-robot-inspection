@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "task_id": "color_01",
+  "intent": "find",
+  "target": {
+    "category": "fire extinguisher",
+    "attributes": {
+      "color": "red"
+    }
+  },
+  "relations": [],
+  "unsupported_relations": [],
+  "required_evidence": [
+    "target category",
+    "red appearance"
+  ],
+  "max_reobservations": 1
+}
